@@ -11,7 +11,8 @@
 <link rel="canonical" href="https://www.emergenzeprato.it/">
 <!-- Favicon (SVG inline: goccia su ink) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317140f'/%3E%3Cpath d='M32 13c-9 12-13 20-13 27a13 13 0 0 0 26 0c0-7-4-15-13-27z' fill='%23e5342b'/%3E%3Ccircle cx='32' cy='42' r='4.5' fill='%23f4c430'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317140f'/%3E%3Cpath d='M32 13c-9 12-13 20-13 27a13 13 0 0 0 26 0c0-7-4-15-13-27z' fill='%23e5342b'/%3E%3Ccircle cx='32' cy='42' r='4.5' fill='%23f4c430'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
 <!-- Open Graph / social -->
 <meta property="og:site_name" content="EmergenzePrato">
 <meta property="og:title" content="EmergenzePrato — allerta idro-meteo per Prato">
@@ -121,6 +122,18 @@
   .pill.oss{color:#1763c4;border-color:#bcd3f2}
   .pill.prev{color:#8a5a00;border-color:#e8d08a}
   .pill.all{color:var(--red);border-color:#f0b7b3}
+
+  /* CANALI */
+  .chan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:8px}
+  .chancard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:9px}
+  .chancard .ic{font-size:1.7rem;line-height:1}
+  .chancard h3{font-size:1.45rem;font-weight:700;text-transform:none;margin:0}
+  .chancard p{margin:0;color:var(--muted);font-size:.93rem;flex:1}
+  .chanbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none;padding:12px 16px;border-radius:10px;border:0;cursor:pointer;font-size:1rem;font-family:inherit;transition:opacity .1s}
+  .chanbtn:hover{opacity:.9}.chanbtn.tg{background:#229ED9}.chanbtn:disabled{opacity:.6;cursor:default}
+  .chanstatus{font-size:.84rem;color:var(--muted);min-height:1.05em}
+  .chansoon{color:var(--muted);font-size:.85rem;font-weight:600;font-family:"IBM Plex Mono",monospace}
+  .howmini{margin-top:18px;font-size:.86rem;color:var(--muted);border-left:3px solid var(--yellow);padding-left:12px}
 
   /* OPEN DATA */
   .od{background:var(--ink);color:var(--paper)}
@@ -245,6 +258,36 @@
       <div class="step"><h3>Archivia</h3><p>Salva ogni dato (serie storica aperta) prima di decidere se c'è qualcosa da dire.</p></div>
       <div class="step"><h3>Avvisa</h3><p>Solo se qualcosa cambia davvero, pubblica sul canale Telegram l'avviso azionabile.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="canali">
+  <div class="wrap">
+    <div class="kicker">Ricevi gli avvisi</div>
+    <h2>Un avviso, tanti modi per riceverlo</h2>
+    <p class="sub">EmergenzePrato produce l'allerta <strong>una volta sola</strong> e la manda su tutti i canali attivi. Scegli il tuo — o anche più d'uno. Nessuna app da installare.</p>
+    <div class="chan">
+      <div class="chancard">
+        <div class="ic">📣</div>
+        <h3>Canale Telegram</h3>
+        <p>Gli avvisi in chat, sul telefono e sul PC. Il modo più immediato e completo.</p>
+        <a class="chanbtn tg" href="https://t.me/+3ip1DgGs4OdkMGI8" target="_blank" rel="noopener">Apri il canale</a>
+      </div>
+      <div class="chancard">
+        <div class="ic">🔔</div>
+        <h3>Notifiche del browser</h3>
+        <p>Ricevi le allerte come notifica sul dispositivo, senza installare nulla. Su iPhone: prima "Aggiungi alla schermata Home".</p>
+        <button class="chanbtn" id="push-btn">Attiva notifiche</button>
+        <span class="chanstatus" id="push-status"></span>
+      </div>
+      <div class="chancard">
+        <div class="ic">🐘</div>
+        <h3>Mastodon &amp; altri</h3>
+        <p>Le allerte più gravi vengono pubblicate anche sul fediverso. E aggiungere un nuovo canale è semplice: l'avviso è lo stesso per tutti.</p>
+        <span class="chansoon">In arrivo</span>
+      </div>
+    </div>
+    <p class="howmini"><strong>Come funziona, in breve:</strong> il sistema genera l'avviso una sola volta (fiume, soglia, cosa fare) e un "distributore" lo recapita su ogni canale attivo con un piccolo adattatore. Così aggiungere un canale non tocca il motore degli avvisi.</p>
   </div>
 </section>
 
@@ -388,6 +431,40 @@
     sismi.forEach(s=>{if(s.lat==null||s.lon==null)return;const mg=s.mag||0;const col=mg>=4?'#e5342b':mg>=3?'#e8912a':'#f4c430';const d=new Date(s.ts);const dt=isNaN(d.getTime())?'':d.toLocaleDateString('it-IT');mk([s.lat,s.lon],col,4+mg*1.5,`🌍 <b>M ${s.mag}</b> · ${String(s.luogo||'')}<br>${dt} · ${s.distanza_km} km da Prato`);});
     if(pts.length){try{map.fitBounds(pts,{padding:[30,30],maxZoom:12});}catch(e){}}
   })();
+})();
+</script>
+
+<!-- PWA + Web Push: service worker e iscrizione notifiche -->
+<script>
+(function(){
+  const SUB="https://pfzfegfaagzeupopqaqj.supabase.co/functions/v1/subscribe";
+  const btn=document.getElementById('push-btn');
+  const status=document.getElementById('push-status');
+  if(!btn) return;
+  const supported='serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if(!supported){ btn.disabled=true; status.textContent="Questo browser non supporta le notifiche push."; return; }
+  let swReg=null;
+  navigator.serviceWorker.register('/sw.js').then(r=>{swReg=r; refresh();}).catch(()=>{});
+  const b64=(s)=>{const pad='='.repeat((4-s.length%4)%4);const b=(s+pad).replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(b),c=>c.charCodeAt(0));};
+  async function refresh(){
+    try{const r=swReg||await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();
+      if(s){btn.textContent="Notifiche attive ✓";btn.disabled=true;status.textContent="Riceverai le allerte su questo dispositivo.";}}catch(_e){}
+  }
+  btn.addEventListener('click', async ()=>{
+    btn.disabled=true; status.textContent="…";
+    try{
+      const perm=await Notification.requestPermission();
+      if(perm!=='granted'){ status.textContent="Permesso negato. Riattivalo dalle impostazioni del browser."; btn.disabled=false; return; }
+      const reg=swReg||await navigator.serviceWorker.ready;
+      const {vapid_public_key}=await (await fetch(SUB)).json();
+      if(!vapid_public_key){ status.textContent="Chiave non disponibile, riprova più tardi."; btn.disabled=false; return; }
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64(vapid_public_key)});
+      const j=sub.toJSON();
+      const res=await fetch(SUB,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:j.endpoint,keys:j.keys})});
+      if(res.ok){ btn.textContent="Notifiche attive ✓"; status.textContent="Fatto! Riceverai le allerte su questo dispositivo."; }
+      else { status.textContent="Errore nel salvataggio, riprova."; btn.disabled=false; }
+    }catch(_e){ status.textContent="Non è stato possibile attivare le notifiche."; btn.disabled=false; }
+  });
 })();
 </script>
 
